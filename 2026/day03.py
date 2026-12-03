@@ -7,17 +7,17 @@ def has_square(g: Grid, x1, y1, x2, y2):
     dx = x2 - x1
     dy = y2 - y1
 
-    return g.get(x1 - dy, y1 + dx) == "#" and g.get(x1 + dx - dy, y1 + dy + dx) == "#"
+    return g.get(x1 - dy, y1 + dx) == g.get(x2 - dy, y2 + dx) == "#"
 
 def task1(lines):
     g = Grid(lines)
     trees = g.find("#")
 
     return sum(
-        has_square(g, *p1, *p2)
-        for idx, p1 in enumerate(trees)
-        for p2 in trees[idx + 1:]
-        if p2[0] == p1[0]
+        has_square(g, x1, y1, x2, y2)
+        for idx, (x1, y1) in enumerate(trees)
+        for x2, y2 in trees[idx + 1:]
+        if x2 == x1
     )
 
 def task2(lines):
@@ -25,10 +25,10 @@ def task2(lines):
     trees = g.find("#")
 
     return sum(
-        has_square(g, *p1, *p2)
-        for idx, p1 in enumerate(trees)
-        for p2 in trees[idx + 1:]
-        if p2[0] > p1[0]
+        has_square(g, x1, y1, x2, y2)
+        for idx, (x1, y1) in enumerate(trees)
+        for x2, y2 in trees[idx + 1:]
+        if x2 > x1
     )
 
 if __name__ == "__main__":
