@@ -3,51 +3,36 @@ from grid import *
 from interval import *
 from functools import cache
 
-def is_square(g: Grid, x, y, l):
-    points = g.get_many([(x, y), (x + l, y), (x, y + l), (x + l, y + l)])
-    if None in points: return False
-    return all(p == "#" for p in points)
+def has_square(g: Grid, x1, y1, x2, y2):
+    dx = x2 - x1
+    dy = y2 - y1
 
-def is_square_2(g: Grid, x, y, l1, l2):
-    points = [(x, y), (x + l1, y + l2), (x - l2, y + l1), (x + l1 - l2, y + l2 + l1)]
-    return tuple(sorted(points)) if all(v == "#" for v in g.get_many(points)) else None
+    return g.get(x1 - dy, y1 + dx) == "#" and g.get(x1 + dx - dy, y1 + dy + dx) == "#"
 
 def task1(lines):
     g = Grid(lines)
-    x_max = len(g.grid)
-    y_max = len(g.grid[0])
+    trees = g.find("#")
 
-    tot = 0
-
-    for x, y in g.iterate_xy():
-        for i in range(1, min(x_max - x, y_max - y)):
-            if is_square(g, x, y, i):
-                tot += 1
-
-    return tot
+    return sum(
+        has_square(g, *p1, *p2)
+        for idx, p1 in enumerate(trees)
+        for p2 in trees[idx + 1:]
+        if p2[0] == p1[0]
+    )
 
 def task2(lines):
     g = Grid(lines)
-    x_max = len(g.grid)
-    y_max = len(g.grid[0])
+    trees = g.find("#")
 
-    squares = set()
-
-    for x, y in g.iterate_xy():
-        for i in range(min(x_max - x, y_max - y)):
-            for j in range(y_max - y):
-                if i == 0 and j == 0:
-                    continue
-
-                ret = is_square_2(g, x, y, i, j)
-                if ret is not None:
-                    print(f"({x}, {y}) ({i}, {j})")
-                    squares.add(ret)
-
-    return len(squares)
+    return sum(
+        has_square(g, *p1, *p2)
+        for idx, p1 in enumerate(trees)
+        for p2 in trees[idx + 1:]
+        if p2[0] > p1[0]
+    )
 
 if __name__ == "__main__":
-    # lines = get_input("sample-03-07")
+    # lines = get_input("sample-03-06")
     lines = get_input("03")
     lines = [l.strip() for l in lines]
     
