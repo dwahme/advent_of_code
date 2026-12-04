@@ -2,28 +2,15 @@ from helpers import *
 from grid import *
 from interval import *
 from functools import cache
-import itertools
-
-colors = "roygbv"
 
 def barcode_length(goal):
 
-    for prefix_len in range(1, len(goal) + 1):
-        known = {}
+    for step in range(1, len(goal) + 1):
 
-        for idx, v in enumerate(goal):
-            expected = known.get(idx % prefix_len, None)
+        if all(len(set(goal[start::step]) - {"?"}) <= 1 for start in range(step)):
+            return step
 
-            if expected is not None and v not in {expected, "?"}:
-                break
-
-            if expected is None and v != "?":
-                known[idx % prefix_len] = v
-
-        else:
-            return prefix_len
-
-    return None
+    raise ValueError
 
 def task1(lines):
     return sum(barcode_length(l) for l in lines)
