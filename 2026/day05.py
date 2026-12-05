@@ -3,85 +3,37 @@ from grid import *
 from interval import *
 from functools import cache
 
-class Microwave:
-
-    def __init__(self, val=0):
-        self.val = val
-
-    def copy(self):
-        return Microwave(self.val)
-
-    def append(self, a):
-        if self.val == 0:
-            self.val = int(a)
-        else:
-            self.val = self.val * 10 + int(a)
-        return self
-
-    def mul(self, a):
-        self.val *= int(a)
-        return self
-
-    def div(self, a):
-        self.val //= int(a)
-        return self
-
-    def repl(self, a, b):
-        self.val = int(str(self.val).replace(a, b))
-        return self
-
-    def oct(self):
-        self.val = int(oct(self.val)[2:])
-        return self
-    
-    def bksp(self):
-        if len(str(self.val)) <= 1:
-            self.val = 0
-        else:
-            self.val = int(str(self.val)[:-1])
-        return self
-
-    def press(self, instr):
-        if instr[1] == "*":
-            return self.mul(re.search("\\d+", instr).group(0))
-        elif instr[1] == "/":
-            return self.div(re.search("\\d+", instr).group(0))
-        elif ">" in instr:
-            return self.repl(*re.findall("\\d+", instr))
-        elif instr == "[oct]":
-            return self.oct()
-        elif instr == "[bksp]":
-            return self.bksp()
-        else:
-            return self.append(re.search("\\d+", instr).group(0))
+def press(x, instr):
+    if instr[1] == "*":
+        return x * int(instr[2])
+    if instr[1] == "/":
+        return x // int(instr[2])
+    if instr[2] == "-":
+        return int(str(x).replace(instr[1], instr[4]))
+    if instr == "[oct]":
+        return int(f"{x:o}")
+    if instr == "[bksp]":
+        return x // 10
+    return x * 10 + int(instr[1])
 
 
-def task1(lines):
-    instrs = lines[0].split()
+def task1(instrs):
+    return sum(set(
+        press(press(press(0, a), b), c)
+        for a in instrs
+        for b in instrs
+        for c in instrs
+    ))
 
-    vals = set()
-    for a in instrs:
-        for b in instrs:
-            for c in instrs:
-                m = Microwave()
-                vals.add(m.press(a).press(b).press(c).val)
-
-    return sum(vals)
-
-def task2(lines):
-    instrs = lines[0].split()
-
+def task2(instrs):
     vals = set()
 
-    to_search = [Microwave()]
+    to_search = {0}
     while to_search:
-        m = to_search.pop()
-
-        for i in instrs:
-            m2 = m.copy().press(i)
-            if m2.val not in vals and m2.val < 10000:
-                to_search.append(m2)
-                vals.add(m2.val)
+        x = to_search.pop()
+        presses = { v for i in instrs if (v := press(x, i)) not in vals and v < 10000 }
+        to_search |= presses
+        vals |= presses
 
     return sum(vals)
 
@@ -89,6 +41,8 @@ if __name__ == "__main__":
     # lines = get_input("sample-05")
     lines = get_input("05")
     lines = [l.strip() for l in lines]
+
+    instrs = lines[0].split()
     
-    print(task1(lines))
-    print(task2(lines))
+    print(task1(instrs))
+    print(task2(instrs))
